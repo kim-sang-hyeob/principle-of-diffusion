@@ -1,32 +1,34 @@
 # The Principle of Diffusion
 
-**노이즈에서 출발해 어떻게 데이터와 비슷한 새 표본을 만들 수 있을까?**
-이 질문을 따라 생성 모델의 목적부터 디퓨전의 학습과 샘플링까지 공부한다.
+[교재 · Lai 외, v3](https://arxiv.org/abs/2510.21890v3)　/　[1–4장 · 티스토리](https://ksh0416.tistory.com/category/The%20Principle%20of%20Diffusion)　/　[필기본 모음](https://ksh0416.tistory.com/167)
 
-교재는 Lai 외, [*The Principles of Diffusion Models* · arXiv v3](https://arxiv.org/abs/2510.21890v3)이다. [PDF 열기](https://arxiv.org/pdf/2510.21890v3)
+## 5장　Flow-Based Perspective
 
-## 이어서 공부하기
+4장에서 확률 흐름 ODE(PF-ODE)를 통해 확률분포의 변화를 결정론적인 운동으로 표현할 수 있었다. 이번에는 그 운동 자체에서 출발한다. **각 점을 어디로 보낼지 정하면, 그 점들로 이루어진 분포는 어떻게 변할까?**
 
-**시작 전 · §1.1.1** [첫 노트 열기](notes/01/01-data-distribution.md) · [교재 17–19쪽 열기](https://arxiv.org/pdf/2510.21890v3#page=22)
+[![두 단계, 여덟 단계, 연속 시간으로 나누어 본 같은 변환](notes/05/5.1/figures/flow.png)](notes/05/5.1/)
 
-> 동전을 10번 던져 앞면이 7번 나왔다. 이때 0.7은 무엇을 뜻하고, 아직 모르는 값은 무엇일까?
+**지금 읽을 곳　[5.1　점을 옮겼는데 왜 밀도가 바뀔까? →](notes/05/5.1/)**
 
-다음 대화에서 **“이 저장소 README를 읽고 이어서 공부하자”**라고 하면 이 질문부터 시작한다. 먼저 내 말로 답하고, 막힌 부분만 예시와 수식으로 확인한다. 끝날 때는 조건을 바꾼 문제를 풀고, 이 자리에 다음 질문 하나와 노트 링크를 남긴다.
+Normalizing Flows에서 Neural ODE까지 · 첫 대화 준비 · [교재 136–143쪽](https://arxiv.org/pdf/2510.21890v3#page=141)
 
-## 교재를 따라가는 질문
-
-| 범위 | 직접 설명해 볼 내용 |
+| 다음 절 | 붙잡고 갈 질문 |
 | --- | --- |
-| [1장](https://arxiv.org/pdf/2510.21890v3#page=21) · 생성 모델 | 유한한 표본으로 미지의 분포를 어떻게 학습할까? |
-| [2장](https://arxiv.org/pdf/2510.21890v3#page=42) · VAE와 DDPM | 순방향 과정을 고정하면 역방향 모델은 무엇을 배울까? |
-| [3–4장](https://arxiv.org/pdf/2510.21890v3#page=68) · 스코어와 SDE | 노이즈 예측이 어떻게 로그 밀도의 기울기와 연결될까? |
-| [5–6장](https://arxiv.org/pdf/2510.21890v3#page=138) · 플로 매칭과 통합 관점 | 서로 다른 경로로 같은 시점별 분포를 만들 수 있을까? |
-| [7장](https://arxiv.org/pdf/2510.21890v3#page=214) · 최적 수송 (선택) | 어떤 비용을 기준으로 이동 경로를 비교할까? |
-| [8–9장](https://arxiv.org/pdf/2510.21890v3#page=251) · 샘플링 | 생성 방향을 제어하거나 계산 횟수를 줄이면 무엇이 달라질까? |
-| [10–12장](https://arxiv.org/pdf/2510.21890v3#page=350) · 빠른 생성과 확장 | 여러 단계를 한 번에 학습할 수 있을까? 이산 데이터에서는 무엇이 달라질까? |
+| [5.2　Flow Matching](https://arxiv.org/pdf/2510.21890v3#page=149) | 매번 ODE를 풀지 않고도 속도장을 학습할 수 있을까? |
+| [5.3　확률 경로와 속도](https://arxiv.org/pdf/2510.21890v3#page=162) | 출발 분포와 도착 분포 사이에 어떤 경로를 놓을까? |
+| [5.4　Canonical Affine Flow · 선택](https://arxiv.org/pdf/2510.21890v3#page=175) | 선형 결합으로 경로를 정하면 어떤 성질을 얻을까? |
+| [5.5　정리](https://arxiv.org/pdf/2510.21890v3#page=181) | 스코어를 배우는 방법과 속도를 배우는 방법은 어디서 만날까? |
 
-## 파일을 두는 곳
+### 앞 장에서 다시 찾기
 
-- **교재**는 `references/2510.21890v3.pdf`에 둔다. 이 폴더는 Git에서 제외한다. 새 환경에서는 위 PDF 링크로 같은 판본을 열 수 있다. 본문 기준으로 PDF 뷰어의 페이지 번호는 책에 인쇄된 쪽수보다 5 크다.
-- **노트**는 `notes/장번호/`에 질문 하나당 파일 하나로 쓴다. 같은 질문을 다시 만나면 기존 노트에 설명을 보완한다. 긴 유도나 실험 코드도 관련 노트 옆에 두고 링크한다.
-- **진도**는 위 ‘이어서 공부하기’만 갱신한다. 직접 설명해 본 내용과 아직 헷갈리는 점은 해당 노트 끝에 남긴다.
+[Part A](https://ksh0416.tistory.com/142) · [VAE](https://ksh0416.tistory.com/143) · [DDPM](https://ksh0416.tistory.com/146) · [3장 EBM과 NCSN](https://ksh0416.tistory.com/150) · [4장 Score SDE 필기본 모음](https://ksh0416.tistory.com/167) · [보충 예제 · 동전으로 보는 최대우도](notes/01/01-data-distribution.md)
+
+<details>
+<summary>6장 이후 읽을 거리</summary>
+
+- [6장](https://arxiv.org/pdf/2510.21890v3#page=182) · 여러 학습 목적을 하나의 관점으로 이해하기
+- [7장](https://arxiv.org/pdf/2510.21890v3#page=214) · 최적 수송과 연결하기
+- [8–9장](https://arxiv.org/pdf/2510.21890v3#page=251) · 생성 방향을 제어하고 샘플링 속도 높이기
+- [10–12장](https://arxiv.org/pdf/2510.21890v3#page=350) · 빠른 생성 모델과 이산 공간으로 확장하기
+
+</details>
